@@ -26,13 +26,14 @@ const jour = new Date().toLocaleDateString('fr-FR');
 fs.writeFileSync(path.join(sortie, 'CERVEAU-ROBLOX.md'), `# CERVEAU ROBLOX, copie du ${jour}\n\nTout le cerveau en un seul fichier, pour une IA qui n'a pas accès au dossier. Chaque note commence par son chemin. Un nom entre [[doubles crochets]] renvoie à la note du même nom, plus bas ou plus haut.\n\n${lire(path.join(coffre, 'AGENTS.md')).replace(/^# /, '## ')}\n\n` +
   liste.map(f => `\n=====\nFICHIER : ${path.relative(coffre, f).replaceAll('\\', '/')}\n\n${lire(f)}\n`).join(''));
 
+const DEPOT = 'https://github.com/orrej0412-cloud/cerveau-roblox';
 const base = nom => `Tu es « ${nom} » dans une équipe de quatre IA qui vont créer un jeu Roblox tout nouveau avec Owen. Rien n'est décidé : tu es libre de proposer. Owen n'est pas développeur : réponds-lui en français simple.`;
 const dossier = nom => `${base(nom)}
 
-Le cerveau commun est le dossier « Cerveau Roblox ». Ouvre-le, lis AGENTS.md en entier et applique-le. Remplis ensuite ta fiche dans « 06 Équipe/Mémoire de chaque IA » avec tes vrais outils et mets « active: oui ». Puis dis-moi en 5 lignes : ce que tu sais faire, ce que tu ne peux pas faire, et la mission qui te va le mieux. L'orchestrateur donne les missions : n'en commence aucune sans l'avoir reçue.`;
+Le cerveau commun est le dossier « Cerveau Roblox ». S'il n'est pas encore sur ce PC, récupère-le avec git clone ${DEPOT} (dépôt privé : je me connecte moi-même à GitHub si on le demande). Ouvre-le, lis AGENTS.md en entier et applique-le. Remplis ensuite ta fiche dans « 06 Équipe/Mémoire de chaque IA » avec tes vrais outils et mets « active: oui ». Puis dis-moi en 5 lignes : ce que tu sais faire, ce que tu ne peux pas faire, et la mission qui te va le mieux. L'orchestrateur donne les missions : n'en commence aucune sans l'avoir reçue.`;
 const web = nom => `${base(nom)}
 
-Je te joins CERVEAU-ROBLOX.md, notre mémoire commune. Lis-le en entier et applique le mode d'emploi du début. Tu n'as pas accès au dossier : quand tu changes une note, rends-la dans le format « FICHIER / ACTION / CONTENU » expliqué dedans. Commence par me rendre ta fiche remplie avec tes vrais outils et « active: oui ». Puis dis-moi en 5 lignes : ce que tu sais faire, ce que tu ne peux pas faire, et la mission qui te va le mieux. L'orchestrateur donne les missions : n'en commence aucune sans l'avoir reçue.`;
+Notre mémoire commune est le fichier CERVEAU-ROBLOX.md que je te joins, ou le dépôt GitHub privé ${DEPOT} si tu y as accès. Lis-la en entier et applique le mode d'emploi du début. Si tu ne peux pas écrire dedans : quand tu changes une note, rends-la dans le format « FICHIER / ACTION / CONTENU » expliqué dedans. Commence par me rendre ta fiche remplie avec tes vrais outils et « active: oui ». Puis dis-moi en 5 lignes : ce que tu sais faire, ce que tu ne peux pas faire, et la mission qui te va le mieux. L'orchestrateur donne les missions : n'en commence aucune sans l'avoir reçue.`;
 const IAS = ['Claude 1', 'ChatGPT 1', 'Claude 2', 'ChatGPT 2'];
 fs.writeFileSync(path.join(sortie, 'Messages à coller.md'), `# Messages à coller
 
