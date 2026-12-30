@@ -1,6 +1,6 @@
 # Tableau de missions
 
-Écrit par l'[[Orchestrateur]] le 2026-12-30 17:08 : ne pas modifier à la main. Pour changer une mission, ouvrir sa fiche.
+Écrit par l'[[Orchestrateur]] le 2026-12-30 17:09 : ne pas modifier à la main. Pour changer une mission, ouvrir sa fiche.
 
 **En cours**
 - [[M01 Idées de Claude 1]], Claude 1, pas commencée

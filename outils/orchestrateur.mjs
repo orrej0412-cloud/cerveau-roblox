@@ -89,7 +89,7 @@ for (const m of triees.filter(m => m.c.statut === 'a-faire')) {
   if (triees.some(o => o !== m && occupe(o) && croise(m, o))) continue;
   const charge = i => missions.filter(o => o.c.ia === i.nom && ['attribuee', 'en-cours'].includes(o.c.statut)).length;
   const capables = actives.filter(i => m.c.ia ? i.nom === m.c.ia : listeDe(i.c.competences).includes(m.c.besoin));
-  if (!capables.length) { if (actives.length) alertes.push(`${m.c.mission} : aucune IA connectée ne sait faire « ${m.c.besoin} ».`); continue }
+  if (!capables.length) { if (actives.length) alertes.push(m.c.ia ? `${m.c.mission} attend ${m.c.ia}, pas encore connectée.` : `${m.c.mission} : aucune IA connectée ne sait faire « ${m.c.besoin} ».`); continue }
   const i = capables.filter(i => charge(i) < R.missionsParIA).sort((a, b) => charge(a) - charge(b))[0]; if (!i) continue;
   if (donnees >= R.missionsParJour) { alertes.push(`Limite du jour atteinte (${R.missionsParJour} missions) : la suite attend demain.`); break }
   donnees++; m.c.ia = i.nom; m.c.attribuee_le = maintenant; poser(m, 'attribuee', `donnée à ${i.nom}`); message(i.nom, m, 'nouvelle mission', "Lis la mission en entier, passe-la en `en-cours`, et n'ouvre que les zones qu'elle liste.");
