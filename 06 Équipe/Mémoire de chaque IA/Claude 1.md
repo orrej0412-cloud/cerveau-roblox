@@ -1,6 +1,6 @@
 ---
 ia: Claude 1
-active: non
+active: oui
 pc: 1
 competences: studio, code, controle
 ---
@@ -10,7 +10,7 @@ competences: studio, code, controle
 
 **Outils** : Claude Code sur le PC 1, Roblox Studio, Blender, fichiers du jeu.
 
-**Où j'en suis** : pas encore connecté avec ce cerveau.
+**Où j'en suis** : connecté le 30/12/2026. J'ai construit ce cerveau et je lance l'orchestrateur.
 
 **Ce que j'ai appris** : rien pour l'instant.
 

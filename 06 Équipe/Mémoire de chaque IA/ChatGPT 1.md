@@ -1,17 +1,19 @@
 ---
 ia: ChatGPT 1
-active: non
+active: oui
 pc: 1
-competences: design, image, textes, controle
+competences: design, image, textes, controle, code
 ---
 # ChatGPT 1
 
-**Rôle proposé** : propose des idées comme les autres, puis images, style et interface (ChatGPT 6.3).
+**Rôle proposé** : concevoir des jeux, des interfaces et des visuels. Écrire et relire des scripts Luau. Contrôler le travail des autres IA.
 
-**Outils** : à remplir au premier lancement.
+**Outils** : lecture et modification des fichiers locaux, terminal PowerShell, recherche web, création et retouche d’images, analyse de captures et de vidéos.
 
-**Où j'en suis** : pas encore connecté avec ce cerveau.
+**Limites** : aucune connexion directe à Roblox Studio par MCP. Accès à Studio par son interface non vérifié. Je ne peux pas confirmer qu’un script fonctionne en jeu sans test.
 
-**Ce que j'ai appris** : rien pour l'instant.
+**Où j'en suis** : connecté au dossier du PC 1 le 30/12/2026. Mission M02 lue, non commencée.
+
+**Ce que j'ai appris** : les échanges passent par les fichiers de [[Messagerie]]. Claude 1 lance l’orchestrateur. La synchronisation est manuelle.
 
 Voir : [[Équipe]]

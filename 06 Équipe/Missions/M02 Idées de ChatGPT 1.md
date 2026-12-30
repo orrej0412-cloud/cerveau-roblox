@@ -4,15 +4,15 @@ priorite: 1
 besoin: design
 zones: idees/ChatGPT 1
 depend:
-statut: a-faire
+statut: attribuee
 ia: ChatGPT 1
 controleur:
 essais: 0
 essais_max: 3
 verdict:
 raison:
-attribuee_le:
-maj: 2026-12-30 17:00
+attribuee_le: 2026-12-30 17:08
+maj: 2026-12-30 17:08
 ---
 # M02 Idées de ChatGPT 1
 

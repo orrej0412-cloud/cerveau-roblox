@@ -4,15 +4,15 @@ priorite: 1
 besoin: design
 zones: idees/Claude 1
 depend:
-statut: a-faire
+statut: attribuee
 ia: Claude 1
 controleur:
 essais: 0
 essais_max: 3
 verdict:
 raison:
-attribuee_le:
-maj: 2026-12-30 17:00
+attribuee_le: 2026-12-30 17:08
+maj: 2026-12-30 17:08
 ---
 # M01 Idées de Claude 1
 

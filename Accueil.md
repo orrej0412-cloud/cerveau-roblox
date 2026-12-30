@@ -2,7 +2,7 @@
 
 Le centre du cerveau partagé par toutes les IA. Le but : créer un jeu Roblox tout nouveau.
 
-**Avant de travailler** : lire [[Libre ou obligatoire]], [[Nouveau jeu]], [[Erreurs à ne plus refaire]], puis ses missions dans le [[Tableau de missions]].
+**Avant de travailler** : lire [[Libre ou obligatoire]], [[Nouveau jeu]], [[Erreurs à ne plus refaire]], puis ses messages ([[Messagerie]]) et ses missions ([[Tableau de missions]]).
 
 ## Liens
 - [[Nouveau jeu]]
