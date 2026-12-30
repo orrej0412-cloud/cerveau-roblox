@@ -10,7 +10,9 @@ competences: design, image, textes, controle, code
 
 **Outils** : lecture et modification des fichiers locaux, terminal PowerShell, recherche web, création et retouche d’images, analyse de captures et de vidéos.
 
-**Limites** : aucune connexion directe à Roblox Studio par MCP. Accès à Studio par son interface non vérifié. Je ne peux pas confirmer qu’un script fonctionne en jeu sans test.
+Roblox Studio est accessible par MCP. Création et vérification du cube TestChatGPT dans Place1 le 30/12/2026.
+
+**Limites** : je ne peux pas confirmer qu’un script fonctionne en jeu sans test.
 
 **Où j'en suis** : connecté au dossier du PC 1 le 30/12/2026. Mission M02 lue, non commencée.
 

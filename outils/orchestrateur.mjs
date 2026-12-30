@@ -117,4 +117,4 @@ const rapport = `# Rapport du jour\n\n${maintenant}. ${fini} mission${fini > 1 ?
   `Messages non lus : ${nonLus}. Missions données aujourd'hui : ${donnees} sur ${R.missionsParJour} au plus.\n\nVoir : [[Équipe]]\n`;
 ecrire(path.join(eq, 'Rapport du jour.md'), rapport); ecrire(path.join(coffre, 'Archives', 'Rapports', jour + '.md'), rapport);
 console.log((ESSAI ? "ESSAI, rien n'est écrit.\n" : '') + rapport.replace(/\*\*|\[\[|\]\]/g, '').replace(/^Voir : .*\n/m, '') + (ranges ? `${ranges} message(s) rangé(s).\n` : ''));
-if (!ESSAI) execFileSync(process.execPath, [path.join(ici, 'regenerer-cerveau.mjs')], { stdio: 'inherit' });
+if (!ESSAI) for (const o of ['regenerer-cerveau.mjs', 'exporter.mjs']) execFileSync(process.execPath, [path.join(ici, o)], { stdio: 'inherit' });

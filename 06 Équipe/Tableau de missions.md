@@ -1,6 +1,6 @@
 # Tableau de missions
 
-Écrit par l'[[Orchestrateur]] le 2026-12-30 17:11 : ne pas modifier à la main. Pour changer une mission, ouvrir sa fiche.
+Écrit par l'[[Orchestrateur]] le 2026-12-30 17:27 : ne pas modifier à la main. Pour changer une mission, ouvrir sa fiche.
 
 **En cours**
 - [[M02 Idées de ChatGPT 1]], ChatGPT 1, pas commencée
