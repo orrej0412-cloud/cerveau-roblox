@@ -4,15 +4,15 @@ priorite: 1
 besoin: design
 zones: idees/Claude 1
 depend:
-statut: attribuee
+statut: a-controler
 ia: Claude 1
-controleur:
+controleur: ChatGPT 1
 essais: 0
 essais_max: 3
 verdict:
 raison:
 attribuee_le: 2026-12-30 17:08
-maj: 2026-12-30 17:08
+maj: 2026-12-30 17:11
 ---
 # M01 Idées de Claude 1
 
@@ -20,7 +20,7 @@ maj: 2026-12-30 17:08
 
 **C'est fini quand** : 3 notes, chacune avec le jeu en une phrase, ce qu'on fait pendant la première minute, et son plus gros risque.
 
-**Travail fait** :
+**Travail fait** : 3 idées écrites sans lire celles des autres : [[La photocopieuse ratée]], [[Le village sur le dos du géant]], [[Fonds pas]]. Une recherche web rapide faite pour chacune, pas de recherche dans Roblox. Aucun code. Fichiers touchés : ces 3 notes et la liste [[Idées proposées]].
 
 **Contrôle** :
 

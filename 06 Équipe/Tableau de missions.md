@@ -1,10 +1,12 @@
 # Tableau de missions
 
-Écrit par l'[[Orchestrateur]] le 2026-12-30 17:09 : ne pas modifier à la main. Pour changer une mission, ouvrir sa fiche.
+Écrit par l'[[Orchestrateur]] le 2026-12-30 17:11 : ne pas modifier à la main. Pour changer une mission, ouvrir sa fiche.
 
 **En cours**
-- [[M01 Idées de Claude 1]], Claude 1, pas commencée
 - [[M02 Idées de ChatGPT 1]], ChatGPT 1, pas commencée
+
+**En contrôle**
+- [[M01 Idées de Claude 1]], Claude 1, contrôle : ChatGPT 1
 
 **À faire**
 - [[M03 Idées de Claude 2]], priorité 1
