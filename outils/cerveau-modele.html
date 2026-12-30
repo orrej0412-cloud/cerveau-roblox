@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Cerveau Roblox</title>
+<meta name="claude:search" content="Carte 3D interactive du cerveau Roblox partagé entre plusieurs IA : des notes reliées entre elles, façon Jarvis : nuage de points bleutés sur fond noir, cœur doré, faisceaux lumineux. On clique sur une note pour plonger dedans et la lire, on filtre par thème, on cherche un mot ou on ouvre la liste complète.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+:root{--acc:#ffa31a;--sur:#140b00;--fond:#020409}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fond);color:#e9f3fb;color-scheme:dark;font:500 15px/1.45 "Helvetica Neue","Segoe UI",Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{cursor:default;touch-action:none}#gl.main{cursor:pointer}#lab{pointer-events:none}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{position:fixed;top:0;left:0;right:0;padding:14px 20px 0;display:flex;justify-content:space-between;gap:12px;pointer-events:none;background:linear-gradient(var(--fond) 55%,transparent);padding-bottom:26px}
+header>*{pointer-events:auto}
+#heure{font-size:38px;font-weight:800;line-height:1;letter-spacing:-.03em}
+#date{font-weight:700;margin-top:4px}
+#stat{color:#8ea9be;font-size:13px}
+#themes{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:4px}
+#themes button{padding:9px 0 5px;font-weight:700;color:#a9c1d4;border-bottom:3px solid transparent}
+#themes button[aria-pressed=true]{color:#fff;border-color:var(--acc)}
+#outils{display:flex;align-items:flex-start;gap:8px}
+#q{width:180px;height:40px;background:transparent;border:0;border-bottom:2px solid #4f7f9d;padding:0 4px;font-size:16px}
+#q::placeholder{color:#8ea9be}
+#outils button{height:40px;padding:0 16px;border-radius:20px;background:#e9f3fb;color:#0a1118;font-weight:700}
+#carte{position:fixed;left:0;right:0;bottom:0;padding:34px 16px 18px;text-align:center;pointer-events:none;background:linear-gradient(transparent,var(--fond) 42px)}
+#carte>*{pointer-events:auto}
+#carte h1{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--acc)}
+#dit{max-width:700px;max-height:32vh;overflow:hidden auto;padding:0 10px;scrollbar-width:thin;scrollbar-color:#4f7f9d transparent;margin:0 auto;font-size:19px;line-height:1.75}
+#dit p{margin:0}#dit span{background:var(--acc);color:var(--sur);padding:4px 9px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#dit p+p{font-size:15px;line-height:1.5;margin:8px auto 0;max-width:560px;text-shadow:0 0 8px #020409,0 0 3px #020409}
+#suite{display:flex;gap:4px;overflow-x:auto;max-width:900px;margin:6px auto 0;scrollbar-width:none}
+#suite button{flex:none;padding:10px;font-size:14px;font-weight:700;text-shadow:0 0 6px #020409}
+#suite button:first-child{margin-left:auto}#suite button:last-child{margin-right:auto}
+#suite button:hover{color:var(--acc)}#suite .i{font-weight:500;color:#a9c1d4}
+#dit button{display:block;width:100%;max-width:620px;margin:0 auto;padding:7px 10px;text-align:left;font-size:15px;line-height:1.4;border-top:1px solid #1c3346;text-shadow:0 0 6px #020409}#dit button b{color:var(--acc);margin-right:8px}#dit button:hover{background:#0d1a26}
+#styles{position:fixed;top:62px;right:20px;width:350px;max-width:calc(100% - 28px);background:#0b1119;border:1px solid #2a3c4d;border-radius:14px;padding:14px 16px 16px}
+#styles[hidden]{display:none}#styles h2{font-size:15px;margin:0 0 6px}#styles div+h2{margin-top:14px}
+#styles div{display:grid;grid-template-columns:1fr 1fr;gap:6px}#styles #formes{grid-template-columns:repeat(3,1fr)}
+#styles button{min-height:44px;padding:6px 10px;text-align:left;border-radius:9px;background:#17222e;font-weight:700;display:flex;align-items:center;gap:8px}
+#styles button[aria-pressed=true]{background:#e9f3fb;color:#0a1118}
+#styles i{flex:none;width:26px;height:14px;border-radius:7px}
+#liste{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:#070d15;padding:16px 20px 40px;overflow:auto;border-left:1px solid #1c3346}
+#liste[hidden]{display:none}
+#liste h2{font-size:20px;margin:22px 0 4px}
+#liste .tete{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800}
+#liste .tete button{padding:10px 0;font-size:15px;font-weight:700;color:var(--acc)}
+#liste .n{display:block;width:100%;text-align:left;padding:9px 0;border-top:1px solid #142534}
+#liste .n b{display:block}#liste .n span{color:#9fb7ca;font-size:14px;white-space:pre-line}
+@media(max-width:720px){header{flex-direction:column;padding:10px 14px 0;gap:4px}#heure{font-size:28px}#themes{gap:0 14px}#outils{width:100%}#q{flex:1;width:auto}#dit{font-size:16px;max-height:30vh}#carte{padding-bottom:12px}#stat{display:none}#styles{top:auto;bottom:14px;right:14px}}
+</style></head><body>
+<canvas id="gl" aria-label="Carte des notes. La liste complète est dans le bouton Liste."></canvas><canvas id="lab" aria-hidden="true"></canvas>
+<header><div><div id="heure"></div><div id="date"></div><div id="themes"></div><div id="stat"></div></div>
+<div id="outils"><input id="q" type="search" placeholder="Chercher" aria-label="Chercher dans les notes" autocomplete="off"><button id="bstyle" aria-expanded="false">Style</button><button id="bliste">Liste</button></div></header>
+<section id="carte" aria-live="polite"><h1 id="titre"></h1><div id="dit"></div><div id="suite"></div></section>
+<div id="styles" hidden><h2>Forme</h2><div id="formes"></div><h2>Couleurs</h2><div id="couleurs"></div></div>
+<aside id="liste" hidden></aside>
+<script>
+{
+const DATA = /*DONNEES*/;
+const $ = id => document.getElementById(id), D = DATA.notes, noms = Object.keys(D), RACINE = 'Accueil';
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches, petit = Math.min(innerWidth, innerHeight) < 600;
+
+/* ---------- Placement : stable, il dépend du nom des notes et pas du hasard ---------- */
+const grain = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); let a = h >>> 0;
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } };
+const gauss = r => (r() + r() + r() + r() - 2) * .87;
+const N = {}, parGroupe = {}, feuilles = {};
+for (const n of noms) { N[n] = { n, ...D[n], p: null, v: new Set() }; if (n !== RACINE && D[n].hub) (parGroupe[D[n].g] ||= []).push(n) }
+for (const n of noms) for (const l of D[n].l) { N[n].v.add(l); N[l].v.add(n) }
+for (const n of noms) if (n !== RACINE && !D[n].hub) (feuilles[D[D[n].p] ? D[n].p : RACINE] ||= []).push(n);
+const liens = []; { const vu = new Set(); for (const a of noms) for (const b of N[a].v) { const k = [a, b].sort().join('|'); if (!vu.has(k)) { vu.add(k); liens.push([a, b, k]) } } }
+
+/* Chaque point est un souvenir : une note, une idée (un mot qui revient dans plusieurs notes), une phrase ou un mot. Rien n'est là pour décorer. */
+const IDEES = (DATA.idees || []).map(i => { const k = '#' + i.b, ns = [...new Set(i.o.map(q => q[0]))], c = {}; for (const n of ns) c[D[n].g] = (c[D[n].g] || 0) + 1;
+  N[k] = { n: k, nom: i.m, idee: 1, o: i.o, ns, v: new Set(ns), gs: new Set(ns.map(n => D[n].g)), g: Object.keys(c).sort((a, b) => c[b] - c[a])[0], p: null, t: '' }; for (const n of ns) (N[n].vi ||= new Set()).add(k); return k });
+for (const k of IDEES) N[k].amies = IDEES.filter(j => j !== k).map(j => [N[j].ns.filter(n => N[k].v.has(n)).length / Math.sqrt(N[j].ns.length), j]).filter(q => q[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 5).map(q => q[1]);
+const nomDe = n => n === RACINE ? 'Mémoire centrale' : N[n].nom || n;
+const I = [{ k: 'coeur', n: RACINE }], iNote = {}, iMots = {}, iDits = {};
+for (const n of noms) { if (n === RACINE) { iNote[n] = 0; continue } iNote[n] = I.push({ k: 'note', n }) - 1; iMots[n] = [...D[n].s.map((_, i) => I.push({ k: 'phrase', n, i }) - 1), ...D[n].w.map(([w, i]) => I.push({ k: 'mot', n, i, w }) - 1)] }
+for (const k of IDEES) { iNote[k] = I.push({ k: 'idee', n: k }) - 1; iDits[k] = N[k].o.map(([n, i]) => I.push({ k: 'dit', n, i, w: k }) - 1) }
+
+/* Les formes. zones : centre et étendue de chaque thème. pc et tel : demi-largeur et demi-hauteur à montrer. */
+const LARGE = { '01': [[-.78, .2, .08], .36, .3], '02': [[.98, .42, 0], .17, .12], '03': [[.82, -.12, -.05], .4, .32], '04': [[.02, -.5, .06], .5, .18], '05': [[-.05, .6, -.08], .24, .1], '06': [[-1.06, -.36, -.1], .26, .2] };
+const FORMES = {
+  origine: { nom: 'Origine', zones: LARGE, marge: .3, ecart: [.17, .08], feuille: [.09, .022], pc: [1.62, 1.12], tel: [.98, 1.35], k: [.62, 1.12, .8], ry: 0, osc: .24, rx: .1 },
+  cerveau: { nom: 'Cerveau', cortex: 1, marge: .26, ecart: [.15, .072], feuille: [.065, .019], pc: [1.4, 1.2], tel: [1.16, 1.3], k: [.84, 1.05, .9], ry: -.3, osc: .34, rx: .12,
+    zones: { '01': [[-.72, .2, 0], .26, .26], '02': [[.02, .46, 0], .5, .18], '03': [[.68, .16, 0], .3, .26], '04': [[-.1, -.17, 0], .62, .16], '05': [[.7, -.47, 0], .1, .06], '06': [[-.84, -.16, 0], .1, .06] } },
+  galaxie: { nom: 'Galaxie', net: 1, zones: LARGE, marge: .3, ecart: [.17, .08], feuille: [.09, .022], pc: [1.62, 1.12], tel: [.98, 1.35], k: [.62, 1.12, .8], ry: 0, osc: .24, rx: .1 },
+};
+/* Les couleurs. acc, sur : bandeau. fond, or, clair, halo : lumière du cœur. note, err, pous : points. trait, terr : fils. t : une teinte par thème. */
+const COULEURS = {
+  or: { nom: 'Bleu et or', acc: '#ffa31a', sur: '#140b00', fond: [2, 4, 9], or: [255, 179, 56], clair: [255, 204, 107], halo: [255, 135, 31], coeur: [255, 184, 77], note: [204, 240, 255], err: [255, 204, 140], pous: [158, 214, 250], trait: [128, 199, 255], terr: [255, 158, 71] },
+  braise: { nom: 'Rouge et or', acc: '#ffc23d', sur: '#1c0a00', fond: [9, 2, 3], or: [255, 196, 70], clair: [255, 220, 130], halo: [255, 90, 30], coeur: [255, 196, 90], note: [255, 214, 196], err: [255, 74, 60], pous: [255, 128, 104], trait: [255, 92, 70], terr: [255, 40, 48] },
+  jade: { nom: 'Vert et cuivre', acc: '#ff9a5c', sur: '#1d0900', fond: [1, 7, 6], or: [255, 150, 88], clair: [255, 190, 145], halo: [255, 105, 50], coeur: [255, 170, 110], note: [206, 255, 232], err: [255, 176, 130], pous: [112, 232, 186], trait: [66, 220, 166], terr: [255, 134, 78] },
+  orage: { nom: 'Violet et citron', acc: '#d8f04a', sur: '#141800', fond: [6, 3, 16], or: [216, 240, 74], clair: [234, 250, 150], halo: [150, 190, 30], coeur: [226, 245, 110], note: [226, 212, 255], err: [255, 128, 196], pous: [168, 142, 255], trait: [136, 104, 255], terr: [255, 84, 172] },
+  lune: { nom: 'Argent et rouge', acc: '#ff5147', sur: '#1d0200', fond: [4, 5, 7], or: [255, 84, 72], clair: [255, 150, 140], halo: [230, 40, 36], coeur: [255, 110, 96], note: [240, 244, 250], err: [255, 158, 148], pous: [186, 196, 210], trait: [146, 160, 182], terr: [240, 92, 82] },
+  themes: { nom: 'Une par thème', acc: '#ffa31a', sur: '#140b00', fond: [3, 4, 9], or: [255, 179, 56], clair: [255, 204, 107], halo: [255, 135, 31], coeur: [255, 184, 77], note: [204, 240, 255], err: [255, 112, 92], pous: [130, 150, 190], trait: [120, 150, 200], terr: [255, 112, 92], t: { '01': [70, 200, 255], '02': [70, 232, 150], '03': [186, 142, 255], '04': [255, 104, 84], '05': [255, 212, 77], '06': [150, 160, 178] } },
+};
+let F = FORMES.origine, P = COULEURS.or, PTS = [], LIG = [], flux = []; const COEUR = [0, .1, 0];
+try { const g = JSON.parse(localStorage.getItem('cerveau-roblox-style') || '{}'); F = FORMES[g.f] || F; P = COULEURS[g.c] || P } catch {}
+const c1 = c => c.map(v => v / 255);
+
+function placer() { for (const n of noms) N[n].p = null; let autre = 0;
+  for (const [g, liste] of Object.entries(parGroupe)) { const z = F.zones[g] || [[-.9 + .5 * autre++, -.15, -.35], .2, .16];
+    liste.forEach((n, k) => { const r = grain(n), a = k * 2.39996 + 1, q = Math.sqrt((k + .35) / liste.length); N[n].p = [z[0][0] + Math.cos(a) * q * z[1], z[0][1] + Math.sin(a) * q * z[2], z[0][2] + gauss(r) * F.marge] }) }
+  if (N[RACINE]) N[RACINE].p = COEUR.slice();
+  for (const [h, liste] of Object.entries(feuilles)) { const c = N[h].p, R = F.feuille[0] + F.feuille[1] * Math.sqrt(liste.length);
+    liste.forEach((n, k) => { const y = 1 - 2 * (k + .5) / liste.length, s = Math.sqrt(1 - y * y), a = k * 2.39996; N[n].p = [c[0] + Math.cos(a) * s * R * 1.25, c[1] + y * R, c[2] + Math.sin(a) * s * R] }) }
+  for (let t = 0; t < 60; t++) for (let i = 0; i < noms.length; i++) for (let j = i + 1; j < noms.length; j++) { const a = N[noms[i]], b = N[noms[j]], d = [0, 1, 2].map(k => b.p[k] - a.p[k]), l = Math.hypot(...d) || 1e-4, m = (a.hub && b.hub ? F.ecart[0] : F.ecart[1]) - l;
+    if (m > 0) for (let k = 0; k < 3; k++) { const e = d[k] / l * m * .5; if (a.n !== RACINE) a.p[k] -= e; if (b.n !== RACINE) b.p[k] += e } } }
+
+/* ---------- Points et filaments ---------- */
+// PTS : p, taille, éclat, phase, note   LIG : a, b, force a, force b, note a, note b
+const arc = (a, m, b, f0, f1, na, nb, seg) => { let av = a; for (let i = 1; i <= seg; i++) { const u = i / seg, v = 1 - u, q = [0, 1, 2].map(k => v * v * a[k] + 2 * v * u * m[k] + u * u * b[k]); LIG.push([av, q, f0 + (f1 - f0) * (u - 1 / seg), f0 + (f1 - f0) * u, na, nb]); av = q } };
+const courbe = (a, b, pli, f0, f1, na, nb, seg, r, et) => arc(a, [0, 1, 2].map(k => (a[k] + b[k]) / 2 * (1 - pli) + COEUR[k] * pli + gauss(r) * et), b, f0, f1, na, nb, seg);
+
+/* Le cortex : des ondes de même longueur, dans tous les sens, donnent un labyrinthe de plis comme sur un vrai cerveau */
+const ONDES = (() => { const r = grain('plis'), o = []; for (let i = 0; i < 11; i++) { const y = 1 - 2 * r(), s = Math.sqrt(1 - y * y), a = r() * 6.2832, K = 13 + r() * 2; o.push([Math.cos(a) * s * K, y * K, Math.sin(a) * s * K, r() * 6.2832]) } return o })();
+const plis = (x, y, z) => { let s = 0; for (const o of ONDES) s += Math.cos(o[0] * x + o[1] * y + o[2] * z + o[3]); return s / 2.345 };
+function cortex(th, ph) { const s = Math.sin(th), X = Math.cos(ph) * s, Y = Math.cos(th), Z = Math.sin(ph) * s, cote = Z < 0 ? -1 : 1;
+  let x = X * 1.16, y = Y * (Y < 0 ? .56 : .8), z = Z * .82 * (1 - .16 * Math.max(0, -X)); const az = Math.abs(z), f = plis(x + cote * .9, y, az), fente = Math.exp(-((az / .07) ** 2)) * Math.max(0, Math.min(1, Y * 3 + .6));
+  const k = (1 + .02 * Math.max(-1.6, Math.min(1.6, f))) * (1 - .16 * fente), lobe = Math.exp(-(((x + .22) / .4) ** 2 + ((y + .4) / .24) ** 2 + ((az - .45) / .36) ** 2)), front = .1 * doux(-.55, -1.1, x) * doux(.1, -.4, y);
+  return [[x * k, y * k - .17 * lobe + front + .06, z * k + cote * .07 * lobe], f] }
+const doux = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v) };
+function dessinCortex() { const r = grain('cortex');
+  for (let i = 0, m = petit ? 26000 : 62000; i < m; i++) { const [p, f] = cortex(Math.acos(1 - 2 * r()), r() * 6.2832), w = doux(.05, 1.2, f), g = Math.pow(r(), 7); if (r() < w) { const k = zone(p); PTS.push([p.map(v => v + gauss(r) * .008), 1.3 + g * 5, (.4 + r() * .6) * (.5 + .8 * w), r() * 6, k, grainDe(k, r)]) } }
+  // le bord des plis, très fin
+  const nt = petit ? 90 : 130, np = nt * 2, G = []; for (let i = 0; i <= nt; i++) { G.push([]); for (let j = 0; j <= np; j++) G[i].push(cortex(.02 + (Math.PI - .04) * i / nt, j / np * Math.PI * 2)) }
+  const inter = (a, b) => { const u = -a[1] / (b[1] - a[1]); return [0, 1, 2].map(k => a[0][k] + (b[0][k] - a[0][k]) * u) };
+  for (let i = 0; i < nt; i++) for (let j = 0; j < np; j++) { const q = [G[i][j], G[i][j + 1], G[i + 1][j + 1], G[i + 1][j]], c = []; for (let k = 0; k < 4; k++) if ((q[k][1] < 0) !== (q[(k + 1) % 4][1] < 0)) c.push(inter(q[k], q[(k + 1) % 4])); for (let k = 0; k + 1 < c.length; k += 2) LIG.push([c[k], c[k + 1], .85, .85, '', '']) }
+  // la couronne de fibres : du cœur vers chaque pli, en éventail
+  const bouts = []; for (let i = 0; i < 110; i++) { const y = 1 - 2 * (i + .5) / 110, c = cortex(Math.acos(y), i * 2.39996 % 6.2832)[0]; bouts.push(c);
+    for (let j = 0; j < 5; j++) { const b = c.map(v => v * .97 + gauss(r) * .05), h = Math.hypot(b[0], b[2]); arc(COEUR, [b[0] * .3 + gauss(r) * .05, .1 + .3 * h + b[1] * .35 + gauss(r) * .05, b[2] * .3 + gauss(r) * .05], b, .15, .1, '', '', 14) } }
+  bouts.forEach((c, i) => { const pr = bouts.map((d, k) => [Math.hypot(d[0] - c[0], d[1] - c[1], d[2] - c[2]), k]).sort((x, y) => x[0] - y[0]).slice(1, 4); for (const [, k] of pr) for (let j = 0; j < 2; j++) courbe(c, bouts[k], .2, .1, .1, '', '', 7, r, .04) });
+  // le cervelet : des feuillets serrés
+  for (let l = 1; l < 17; l++) { const y = 1 - 2 * l / 17, s = Math.sqrt(1 - y * y); let av = null; for (let k = 0; k <= 60; k++) { const a = k / 60 * Math.PI * 2, w = 1 + .03 * Math.sin(a * 11 + l * 2), q = [.7 + Math.cos(a) * s * .33 * w, -.47 + y * .19 + Math.cos(a) * .03, Math.sin(a) * s * .46 * w]; if (av) LIG.push([av, q, .32, .32, '', '']); av = q; for (let j = 0; j < (petit ? 1 : 3); j++) { const k = zone(q); PTS.push([q.map(v => v + gauss(r) * .012), 1.3 + Math.pow(r(), 6) * 4, .2 + r() * .4, r() * 6, k, grainDe(k, r)]) } } }
+  // le tronc : les fibres descendent du cœur
+  for (let j = 0; j < 60; j++) { const a = r() * 6.2832, e = Math.sqrt(r()), b = [.42 + Math.cos(a) * e * .08, -.94 + r() * .1, Math.sin(a) * e * .09]; arc(COEUR, [.2 + Math.cos(a) * e * .1, -.42, Math.sin(a) * e * .1], b, .26, .02, '', '', 14) }
+}
+
+// l'idée la plus proche d'un endroit du cortex : chaque zone du cerveau appartient à une idée
+const zone = p => { let m = 9, q = ''; for (const k of IDEES) { const c = N[k].p, d = (c[0] - p[0]) ** 2 + (c[1] - p[1]) ** 2 + (c[2] - p[2]) ** 2; if (d < m) { m = d; q = k } } return q };
+const grainDe = (k, r) => k ? iDits[k][Math.floor(r() * iDits[k].length)] : 0;
+// une idée se place à l'extérieur, du côté des notes qui en parlent
+function ranger(places) { const libres = places.slice(); for (const k of IDEES) { const c = [0, 1, 2].map(j => N[k].ns.reduce((a, n) => a + N[n].p[j], 0) / N[k].ns.length * 1.7); let m = 99, q = 0; libres.forEach((p, i) => { const d = Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]); if (d < m) { m = d; q = i } }); N[k].p = libres.splice(q, 1)[0] } }
+let POS, QUI, PAR = {};
+function construire() { placer(); PTS = []; LIG = []; const net = F.net, nuage = net ? (petit ? 14 : 22) : F.cortex ? (petit ? 40 : 70) : petit ? 70 : 120;
+  for (const n of noms) { const o = N[n], r = grain('n' + n), e = (n === RACINE ? .13 : o.hub ? .1 : .05) * (F.cortex ? .72 : 1);
+    PTS.push([o.p, n === RACINE ? 26 : o.hub ? 13 : 8.5, 1, r() * 6, n, iNote[n]]); const mots = iMots[n] || [0], nd = n === RACINE ? 0 : D[n].s.length;
+    for (let i = 0; i < Math.max(nuage, mots.length); i++) { const f = i % 9 === 0 && !net ? 2.2 : 1, p = [0, 1, 2].map(k => o.p[k] + gauss(r) * e * f * [1.25, .9, 1.1][k]), g = Math.pow(r(), net ? 3 : 5);
+      PTS.push([p, i < nd ? 4.6 : i < mots.length ? 2.4 + g * 3 : (net ? 2.6 : 1.5) + g * 5, i < nd ? .95 : .35 + r() * .6, r() * 6, n, mots[i % mots.length]]); if (i % 4 === 0) LIG.push([o.p, p, .3, .05, n, n]) } }
+  if (F.cortex) { const nb = IDEES.length; ranger(IDEES.map((_, i) => { const y = .96 - 1.5 * (i + .5) / nb; return cortex(Math.acos(y), i * 2.39996 % 6.2832)[0].map(v => v * 1.01) })); const r = grain('idees');
+    for (const k of IDEES) { const c = N[k].p; PTS.push([c, 9, 1, r() * 6, k, iNote[k]]); iDits[k].forEach(q => PTS.push([c.map(v => v + gauss(r) * .05), 3 + r() * 1.5, .9, r() * 6, k, q])); for (const n of N[k].ns) courbe(c, N[n].p, .25, .13, .1, k, n, 10, r, .04) } dessinCortex() }
+  else { const rr = grain('poussiere'), amas = [], nb = IDEES.length, au = Math.round(nb * .62);
+    for (let i = 0; i < nb; i++) { const a = i * 2.39996, q = i < au ? .86 + rr() * .2 : Math.sqrt(rr()) * .8, bord = 1 + .1 * Math.sin(a * 3) + .06 * Math.sin(a * 7); amas.push([Math.cos(a) * q * 1.32 * bord, Math.sin(a) * q * .74 * bord + .02, gauss(rr) * .42 * (1.25 - q * .6)]) }
+    ranger(amas); IDEES.forEach(k => { const c = N[k].p, dits = iDits[k]; PTS.push([c, 9.5, 1, rr() * 6, k, iNote[k]]); const e = (net ? .08 : .05) + rr() * .07; for (let j = 0; j < Math.max(net ? 9 : petit ? 70 : 130, dits.length); j++) { const g = Math.pow(rr(), 6), p = [c[0] + gauss(rr) * e * 1.9, c[1] + gauss(rr) * e * 1.2, c[2] + gauss(rr) * e * 1.6]; PTS.push([p, j < dits.length ? 3.4 : (net ? 2.6 : 1.3) + g * 5, j < dits.length ? .9 : .25 + rr() * .5, rr() * 6, k, dits[j % dits.length]]); if (j % (net ? 1 : 9) === 0) LIG.push([c, p, .13, .02, k, k]) }
+      for (let j = 0; j < 2; j++) courbe(COEUR, c, .15, .16, .07, RACINE, k, 12, rr, .1); for (const n of N[k].ns) courbe(c, N[n].p, .14, .15, .11, k, n, 12, rr, .06);
+      for (const a of N[k].amies.slice(0, 3)) for (let j = 0; j < 2; j++) courbe(c, N[a].p, .12, .11, .11, k, a, 9, rr, .06) }) }
+  for (const [a, b, k] of liens) courbe(N[a].p, N[b].p, .22, .5, .5, a, b, 14, grain(k), .02);
+  for (const n of noms) if (N[n].hub && n !== RACINE) { const r = grain('f' + n); for (let j = 0; j < 7; j++) courbe(COEUR, N[n].p.map(v => v + gauss(r) * .03), .1, .3, .14, RACINE, n, 16, r, .09) }
+  flux = [...liens, ...IDEES.flatMap(k => N[k].ns.slice(0, 2).map(n => [k, n]))].map(([a, b], i) => ({ c: [N[a].p, [0, 1, 2].map(k => (N[a].p[k] + N[b].p[k]) / 2 * .78 + COEUR[k] * .22), N[b].p], a, b, o: (i * .618) % 1 }));
+  POS = new Float32Array(PTS.flatMap(q => q[0])); QUI = Int32Array.from(PTS, q => q[5]); PAR = {}; PTS.forEach((q, i) => (PAR[q[5]] ||= []).push(i)) }
+construire();
+
+/* ---------- Carte graphique ---------- */
+const C = $('gl'), L = $('lab'), x = L.getContext('2d'), gl = C.getContext('webgl', { antialias: true, alpha: false });
+let W, H, dpr, forme = [1, 1, 1], sel = N[RACINE] || N[noms[0]], survol = null, theme = '', mot = '', centre = false, passage = -1;
+const cam = { t: [0, 0, 0], d: 4, ry: F.ry, rx: F.rx }, but = { t: [0, 0, 0], d: 4, ry: F.ry, rx: F.rx };
+let maison = 4, touche = false;
+const FOV = 1 / Math.tan(.36);
+function taille() { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; for (const c of [C, L]) { c.width = W * dpr; c.height = H * dpr } x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const haut = H > W * 1.1; forme = haut ? F.k : [1, 1, 1]; const cd = haut ? F.tel : F.pc; maison = Math.max(cd[0] * FOV * H / W, cd[1] * FOV); if (gl) gl.viewport(0, 0, C.width, C.height); viser() }
+const visible = n => !theme || n === '' || (N[n].idee ? N[n].gs.has(theme) : N[n].g === theme) || n === RACINE;
+const dore = n => sel.n !== RACINE && n !== '' && (n === sel.n || sel.v.has(n) || sel.vi?.has(n)) && n !== RACINE;
+const teinte = n => { if (n !== '' && dore(n)) return n === sel.n ? [...c1(P.or), 1.25] : [...c1(P.clair), 1]; if (!visible(n) || (theme && n === '')) return [...c1(P.pous).map(v => v * .57), .22];
+  const f = sel.n !== RACINE ? .6 : 1; if (n === RACINE) return [...c1(P.coeur), 1.2]; if (n === '' || N[n].idee) return [...c1(P.pous), .75 * f]; const g = N[n].g; return [...c1(P.t?.[g] || (g === '04' ? P.err : P.note)), (g === '04' ? .95 : 1) * f] };
+const fil = (a, b) => N[a].idee || N[b].idee ? c1(P.pous) : N[a].g !== N[b].g ? c1(P.trait) : c1(P.t?.[N[a].g] || (N[a].g === '04' ? P.terr : P.trait));
+const VS = `attribute vec3 p;attribute vec4 c0,c1;attribute vec3 i;uniform mat4 m;uniform vec3 k;uniform float mix_,t,z,foyer,fond;varying vec4 c;varying float flou;
+void main(){gl_Position=m*vec4(p*k,1.);c=mix(c0,c1,mix_);float w=gl_Position.w;flou=clamp(abs(w-foyer)/foyer*1.5-.15,0.,1.);
+c.a*=i.y*(i.z<-1.?1.:.78+.22*sin(t*1.7+i.z*9.));gl_PointSize=min(i.x*z/w*(1.+flou*.9),220.);c.a/=1.+flou*1.6;c.a*=mix(1.,smoothstep(foyer+.8,foyer-.45,w)*.93+.07,fond);}`;
+const FP = `precision mediump float;varying vec4 c;varying float flou;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(mix(.5,1.,flou),mix(.3,.0,flou),d)+.3*pow(max(0.,1.-d),2.);gl_FragColor=vec4(mix(c.rgb,vec3(1.),smoothstep(.35,0.,d)*.6)*a*c.a,1.);}`;
+const FL = `precision mediump float;varying vec4 c;varying float flou;void main(){gl_FragColor=vec4(c.rgb*c.a,1.);}`;
+let P1, P2, B = {}, melange = 1, t0 = 0;
+const buf = (a, u) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, u || gl.STATIC_DRAW); return b };
+const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o) }
+  ['p', 'c0', 'c1', 'i'].forEach((n, k) => gl.bindAttribLocation(p, k, n)); gl.linkProgram(p); const u = {}; for (const n of ['m', 'k', 'mix_', 't', 'z', 'foyer', 'fond']) u[n] = gl.getUniformLocation(p, n); return { p, u } };
+function preparer() { P1 = prog(VS, FP); P2 = prog(VS, FL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  B = { or: { p: gl.createBuffer(), i: gl.createBuffer(), c: gl.createBuffer(), nb: 0 }, fl: { p: gl.createBuffer(), i: gl.createBuffer(), c: gl.createBuffer(), nb: 0 } }; charger() }
+function charger() { for (const k of ['pts', 'lig']) if (B[k]) for (const q of ['p', 'i', 'c0', 'c1']) gl.deleteBuffer(B[k][q]);
+  const lot = (nb, pos, inf, qui) => ({ nb, p: buf(new Float32Array(pos)), i: buf(new Float32Array(inf)), qui, a: new Float32Array(nb * 4), b: new Float32Array(nb * 4), c0: gl.createBuffer(), c1: gl.createBuffer() });
+  B.pts = lot(PTS.length, PTS.flatMap(q => q[0]), PTS.flatMap(q => [q[1], q[2], q[3]]), PTS.map(q => q[4]));
+  B.lig = lot(LIG.length * 2, LIG.flatMap(q => [...q[0], ...q[1]]), LIG.flatMap(q => [1, q[2] * .42, -2, 1, q[3] * .42, -2]), LIG.map(q => [q[4], q[5]])); habiller(); colorer(true) }
+function habiller() { gl.clearColor(...c1(P.fond), 1); const s = document.documentElement.style; s.setProperty('--acc', P.acc); s.setProperty('--sur', P.sur); s.setProperty('--fond', `rgb(${P.fond})`) }
+function colorer(net) { if (!gl) return; const memo = {}, T = n => memo[n] ||= teinte(n);
+  for (const l of [B.pts, B.lig]) { for (let i = 0; i < l.a.length; i++) l.a[i] += (l.b[i] - l.a[i]) * melange;
+    if (l === B.pts) l.qui.forEach((n, i) => l.b.set(T(n), i * 4));
+    else l.qui.forEach(([a, b], i) => { const g = sel.n !== RACINE && (a === b ? dore(a) : (a === sel.n && dore(b)) || (b === sel.n && dore(a))); let c = g ? (a === b ? [...c1(P.clair), .9] : [...c1(P.or), 1.5]) : a === '' ? T('') : [...fil(a, b), .85];
+      if (!g) { const v = (visible(a) && visible(b)) && !(theme && a === '') ? 1 : .15; c = [c[0], c[1], c[2], c[3] * v * (sel.n !== RACINE ? .55 : 1)] } l.b.set(c, i * 8); l.b.set(c, i * 8 + 4) });
+    if (net) l.a.set(l.b); for (const [b, d] of [[l.c0, l.a], [l.c1, l.b]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW) } }
+  melange = net ? 1 : 0; faisceau() }
+let chemins = [];
+function faisceau() { // gerbe dorée du cœur vers la note choisie
+  chemins = []; const pos = [], inf = [], col = [], or = c1(P.or); if (sel.n !== RACINE) { const r = grain('or' + sel.n), b = sel.p, l = Math.hypot(b[0] - COEUR[0], b[1] - COEUR[1]) || 1, nx = -(b[1] - COEUR[1]) / l, ny = (b[0] - COEUR[0]) / l, arc = .16 * Math.min(1, l) * (nx * 0 + ny > 0 ? 1 : -1);
+    for (let j = 0; j < 22; j++) { const e = gauss(r) * .05, m = [(COEUR[0] + b[0]) / 2 + nx * (arc + e), (COEUR[1] + b[1]) / 2 + ny * (arc + e), (COEUR[2] + b[2]) / 2 + gauss(r) * .05], f = j < 6 ? .75 : .28; chemins.push([COEUR, m, b]); let av = COEUR;
+      for (let i = 1; i <= 26; i++) { const q = bez(chemins[j], i / 26); pos.push(...av, ...q); inf.push(1, f, -2, 1, f, -2); col.push(...or, 1, ...or, 1); av = q } } }
+  B.or.nb = pos.length / 3; for (const [b, d] of [[B.or.p, pos], [B.or.i, inf], [B.or.c, col]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW) } }
+function bez([a, m, b], u) { const v = 1 - u; return [0, 1, 2].map(k => v * v * a[k] + 2 * v * u * m[k] + u * u * b[k]) }
+let M = new Float32Array(16);
+function matrice() { const { t, d, ry, rx } = cam, cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx), A = FOV * H / W, n = .02, f = 40;
+  const X = [cy, 0, -sy], Y = [sx * sy, cx, sx * cy], Z = [cx * sy, -sx, cx * cy], tr = v => -(v[0] * t[0] + v[1] * t[1] + v[2] * t[2]), dec = W < 720 ? .14 : .1;
+  const R = [X, Y, Z], T = [tr(X), tr(Y), tr(Z) - d]; for (let c = 0; c < 4; c++) { const q = c < 3 ? [R[0][c], R[1][c], R[2][c]] : T; M[c * 4] = q[0] * A; M[c * 4 + 1] = q[1] * FOV - q[2] * dec; M[c * 4 + 2] = q[2] * (f + n) / (n - f) + (c === 3 ? 2 * f * n / (n - f) : 0); M[c * 4 + 3] = -q[2] } }
+function ecran(p) { const a = p[0] * forme[0], b = p[1] * forme[1], c = p[2] * forme[2], w = M[3] * a + M[7] * b + M[11] * c + M[15]; return [(1 + (M[0] * a + M[4] * b + M[8] * c + M[12]) / w) * W / 2, (1 - (M[1] * a + M[5] * b + M[9] * c + M[13]) / w) * H / 2, w] }
+function dessiner(P, mode, nb, p, i, c0, c1, m, t) { gl.useProgram(P.p); gl.uniform1f(P.u.fond, F.cortex ? 1 : 0); gl.uniformMatrix4fv(P.u.m, false, M); gl.uniform3fv(P.u.k, forme); gl.uniform1f(P.u.mix_, m); gl.uniform1f(P.u.t, t); gl.uniform1f(P.u.z, dpr * Math.min(maison, 6) * Math.max(.75, Math.min(1.15, H / 850))); gl.uniform1f(P.u.foyer, cam.d);
+  [[p, 3], [c0, 4], [c1, 4], [i, 3]].forEach(([b, n], k) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, n, gl.FLOAT, false, 0, 0) }); gl.drawArrays(mode, 0, nb) }
+function image(ms) { const t = ms / 1000, dt = Math.min(.05, t - t0); t0 = t; if (!survol) tour += dt; mobiles = []; const e = calme ? 1 : 1 - Math.exp(-dt * 5.5);
+  if (!touche && !calme) but.ry = F.ry + Math.sin(tour / 7) * F.osc;
+  for (let k = 0; k < 3; k++) cam.t[k] += (but.t[k] - cam.t[k]) * e; for (const k of ['d', 'ry', 'rx']) cam[k] += (but[k] - cam[k]) * e;
+  melange = calme ? 1 : Math.min(1, melange + dt * 3); matrice(); const tt = calme ? 0 : t;
+  gl.clear(gl.COLOR_BUFFER_BIT); dessiner(P2, gl.LINES, B.lig.nb, B.lig.p, B.lig.i, B.lig.c0, B.lig.c1, melange, tt); if (B.or.nb) dessiner(P2, gl.LINES, B.or.nb, B.or.p, B.or.i, B.or.c, B.or.c, 1, tt);
+  dessiner(P1, gl.POINTS, B.pts.nb, B.pts.p, B.pts.i, B.pts.c0, B.pts.c1, melange, tt);
+  const pos = [...COEUR, ...COEUR], inf = [150, .34 + .05 * Math.sin(tt * 1.4), -2, 60, .6, -2], halo = c1(P.halo), clair = c1(P.clair), pous = c1(P.pous), col = [...halo, 1, ...c1(P.coeur), 1], met = (p, s, a, c) => { pos.push(...p); inf.push(s, a, -2); col.push(...c, 1) };
+  if (sel.n !== RACINE) { met(sel.p, 85, .4, halo); if (!calme) chemins.slice(0, 14).forEach((c, i) => { const q = bez(c, (t * .38 + i / 14) % 1); mobiles.push([q, RACINE, sel.n]); met(q, 5, 1, clair) }) }
+  if (!calme) for (const f of flux) { const g = f.a === sel.n || f.b === sel.n; if (g || (visible(f.a) && visible(f.b))) met(mobile(bez(f.c, (tour * .16 + f.o) % 1), f), g ? 4.5 : 3, g ? 1 : .55, g || N[f.a].g === '04' && !P.t ? clair : P.t ? c1(P.t[N[f.a].g] || P.note) : pous) }
+  for (const [b, d] of [[B.fl.p, pos], [B.fl.i, inf], [B.fl.c, col]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW) } dessiner(P1, gl.POINTS, pos.length / 3, B.fl.p, B.fl.i, B.fl.c, B.fl.c, 1, tt);
+  if (souris && !doigts.size && (souris.neuf || !(++coup % 3))) { souris.neuf = 0; survol = viseur(souris[0], souris[1], 12); C.className = survol ? 'main' : '' } etiquettes(); requestAnimationFrame(image) }
+let tour = 0, coup = 0, mobiles = [], souris = null; const mobile = (p, f) => { mobiles.push([p, f.a, f.b]); return p };
+
+/* ---------- Étiquettes ---------- */
+const trouve = n => mot && !n.idee && (n.n + ' ' + n.t).toLowerCase().includes(mot);
+const PRIO = ['Nouveau jeu', 'Idées proposées', "Règles d'or", 'Erreurs à ne plus refaire', 'Technique Roblox', 'Équipe', 'Tableau de missions', 'Boîte à idées'];
+const zones = ['heure', 'date', 'themes', 'stat', 'outils'].map($), large = new Map(), mesure = (s, f) => { const k = f + s; if (!large.has(k)) large.set(k, x.measureText(s).width); return large.get(k) };
+function etiquettes() { x.clearRect(0, 0, W, H); const pris = zones.map(e => { const b = e.getBoundingClientRect(); return [b.left - 6, b.top - 4, b.right + 6, b.bottom + 4] }), loin = sel.n === RACINE && !theme, haut = $('carte').getBoundingClientRect().top;
+  if (sel.n !== RACINE) { const s = ecran(sel.p), r = 34 * maison / s[2] * .55, g = x.createRadialGradient(s[0], s[1], r * .72, s[0], s[1], r); g.addColorStop(0, `rgba(${P.clair},0)`); g.addColorStop(.6, `rgba(${P.clair},.42)`); g.addColorStop(1, `rgba(${P.clair},0)`); x.fillStyle = g; x.beginPath(); x.arc(s[0], s[1], r, 0, 7); x.fill() }
+  const vise = survol && (survol.it.k === 'note' || survol.it.k === 'idee') ? N[survol.it.n] : null; const rang = n => n.n === RACINE ? .5 : n === sel ? 0 : n === vise ? 9 : trouve(n) ? 2 : dore(n.n) ? 3 : PRIO.includes(n.n) ? 4 : n.idee ? 7 : n.hub ? 5 : 6;
+  for (const [r, n] of [...noms, ...IDEES].map(k => [rang(N[k]), N[k]]).sort((a, b) => a[0] - b[0])) { const s = n.s = ecran(n.p); if (s[2] < .05 || r === 9) continue; if (n.n === RACINE) { if (s[2] < maison * .35) continue; const g = Math.max(12, Math.min(19, 17 * maison / s[2])), m = 'Mémoire centrale'; x.font = `800 ${g}px "Helvetica Neue","Segoe UI",Arial,sans-serif`; const w = mesure(m, g + 'c'), a = s[0] - w / 2, h = s[1] + 30 * maison / s[2]; x.textBaseline = 'top'; x.lineWidth = 6; x.lineJoin = 'round'; x.strokeStyle = `rgba(${P.fond},.9)`; x.strokeText(m, a, h); x.fillStyle = '#fff'; x.fillText(m, a, h); pris.push([a - 6, h - 4, a + w + 6, h + g + 6]); continue } if (r > 2 && !visible(n.n)) continue; if (r === 6 && (loin || s[2] > maison * .62)) continue; if ((r === 5 || r === 7) && loin && W < 720) continue;
+    const fort = r < 2, f = fort || (r < 4 && r > 1) ? 13 : r === 4 ? 13 : r === 7 ? 11 : 12, nom = nomDe(n.n); x.font = `${r === 7 ? 500 : 700} ${f}px "Helvetica Neue","Segoe UI",Arial,sans-serif`; const w = mesure(nom, f), bx = s[0] - w / 2, by = s[1] + 12 + (n.hub ? 4 : 0);
+    if (bx < 4 && !fort || bx + w > W - 4 && !fort || by > haut - 14 && !fort || by < 8) continue; const b = [bx - 5, by - 2, bx + w + 5, by + f + 5]; if (!fort && pris.some(p => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1])) continue; pris.push(b);
+    if (fort) { x.fillStyle = P.acc; x.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); x.fillStyle = P.sur } else { x.fillStyle = r === 2 || r === 3 ? `rgb(${P.clair})` : r === 4 ? '#fff' : r === 7 ? `rgba(${P.pous},.8)` : 'rgba(214,232,245,.82)'; x.strokeStyle = `rgba(${P.fond},.85)`; x.lineWidth = 4; x.lineJoin = 'round'; x.textBaseline = 'top'; x.strokeText(nom, bx, by + 1) }
+    x.textBaseline = 'top'; x.fillText(nom, bx, by + 1) } bulle() }
+const couper = (t, f, l, max) => { x.font = f; const o = []; let c = ''; for (const m of t.split(' ')) { if (c && x.measureText(c + ' ' + m).width > l) { o.push(c); c = m } else c = c ? c + ' ' + m : m } o.push(c); if (o.length > max) { o.length = max; o[max - 1] = o[max - 1].slice(0, -2) + '…' } return o };
+function resume({ it, a, b }) { const d = it.i >= 0 ? D[it.n].s[it.i] : ''; if (it.k === 'coeur') return ['Mémoire centrale', 'Tout part d’ici et tout y revient.', 'Clique pour l’ouvrir']; if (it.k === 'lien') return ['Connexion', nomDe(a) + ' ↔ ' + nomDe(b), 'Clique pour la suivre'];
+  if (it.k === 'note') return [it.n, D[it.n].s[0], 'Note, clique pour la lire']; if (it.k === 'idee') return [nomDe(it.n), 'Une idée qui revient dans ' + N[it.n].ns.length + ' notes.', 'Clique pour voir où']; if (it.k === 'phrase') return [it.n, d, 'Une phrase de cette note'];
+  if (it.k === 'dit') return [nomDe(it.w), d, 'Dit dans « ' + it.n + ' »']; const id = N['#' + it.w]; return ['« ' + (id ? id.nom : it.w) + ' »', d, id ? 'Relié à ' + id.ns.length + ' notes, clique pour les voir' : 'Un mot de « ' + it.n + ' »'] }
+function bulle() { if (souris) { const s = survol ? ecran(survol.p) : souris; x.strokeStyle = P.acc; x.lineWidth = 2; x.beginPath(); x.arc(s[0], s[1], survol ? 9 : 13, 0, 7); x.stroke() } if (!survol) return; const s = ecran(survol.p), it = survol.it;
+  // les autres grains du même souvenir, et l'idée derrière un mot
+  x.strokeStyle = `rgba(${P.clair},.5)`; x.lineWidth = 1; x.beginPath(); if (it.k !== 'coeur') for (const j of (PAR[survol.no] || []).slice(0, 16)) { const q = ecran(PTS[j][0]); if (q[2] > .05) { x.moveTo(s[0], s[1]); x.lineTo(q[0], q[1]) } }
+  for (const k of it.k === 'mot' && N['#' + it.w] ? ['#' + it.w] : it.k === 'dit' ? [it.n] : it.k === 'idee' ? N[it.n].ns : it.k === 'lien' ? [survol.a, survol.b] : []) { const q = ecran(N[k].p); if (q[2] > .05) { x.moveTo(s[0], s[1]); x.lineTo(q[0], q[1]) } } x.stroke();
+  const [h, t, p] = resume(survol), P0 = '"Helvetica Neue","Segoe UI",Arial,sans-serif', l = Math.min(300, W - 40), T = couper(h, '700 15px ' + P0, l, 2), C2 = couper(t || '', '500 14px ' + P0, l, 4), S = couper(p, '500 12px ' + P0, l, 2), ha = T.length * 19 + C2.length * 18 + S.length * 16 + 22;
+  let la = 0; for (const [f, L2] of [['700 15px ', T], ['500 14px ', C2], ['500 12px ', S]]) { x.font = f + P0; for (const q of L2) la = Math.max(la, x.measureText(q).width) } la += 24;
+  const X = Math.max(8, Math.min(W - la - 8, s[0] + 20 + la > W ? s[0] - la - 20 : s[0] + 20)), Y = Math.max(8, Math.min(H - ha - 8, s[1] - ha / 2)); x.fillStyle = 'rgba(9,15,23,.95)'; x.strokeStyle = P.acc; x.lineWidth = 1.5; x.beginPath(); x.roundRect(X, Y, la, ha, 9); x.fill(); x.stroke(); x.textBaseline = 'top'; let y = Y + 10;
+  for (const [f, L2, c, g] of [['700 15px ', T, P.acc, 19], ['500 14px ', C2, '#e9f3fb', 18], ['500 12px ', S, '#9fb7ca', 16]]) { x.font = f + P0; x.fillStyle = c; for (const q of L2) { x.fillText(q, X + 12, y); y += g } y += 1 } }
+
+/* ---------- Lecture ---------- */
+const jours = a => Math.round((new Date(...a) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5);
+function viser() { if (sel.n === RACINE) { but.t = centre ? COEUR.map((v, k) => v * forme[k]) : [0, 0, 0]; but.d = maison * (centre ? .55 : 1) } else { but.t = sel.p.map((v, k) => v * forme[k]); but.d = maison * (sel.hub || sel.idee ? .42 : .3) } }
+function bouton(txt, f, cl) { const b = document.createElement('button'); b.textContent = txt; b.onclick = f; if (cl) b.className = cl; return b }
+function lire() { const h = new Date(), heure = h.getHours() + ' h ' + String(h.getMinutes()).padStart(2, '0'), dit = $('dit'); dit.textContent = ''; dit.scrollTop = 0; let par, bas = [];
+  const ligne = (n, i, t) => { const b = bouton('', () => choisir(N[n], i)), a = document.createElement('b'); a.textContent = n; b.append(a, t); return b };
+  if (centre) { $('titre').textContent = 'Mémoire centrale'; par = [`Toutes les IA s’en servent avant chaque travail : ${noms.length} notes, ${IDEES.length} idées, ${DATA.liens} liens.`, 'Les dernières choses retenues :']; bas = noms.filter(n => n !== RACINE).sort((a, b) => D[b].c - D[a].c).slice(0, 6).map(n => ligne(n, -1, D[n].s[0])) }
+  else if (sel.idee) { $('titre').textContent = 'Idée : ' + sel.nom; par = [`Revient dans ${sel.ns.length} notes.`]; bas = sel.o.slice(0, 24).map(([n, i]) => ligne(n, i, D[n].s[i])) }
+  else if (sel.n === RACINE) { const e = DATA.echeances.map(q => ({ ...q, j: jours(q.d) })).filter(q => q.j >= -7).sort((a, b) => a.j - b.j)[0]; $('titre').textContent = `${heure}, ${h.getHours() < 18 ? 'bonjour' : 'bonsoir'} Owen.`;
+    par = [e ? (e.j > 1 ? `Dans ${e.j} jours : ` : e.j === 1 ? 'Demain : ' : e.j === 0 ? "Aujourd'hui : " : 'Date dépassée : ') + e.t : DATA.resume || 'Rien d’urgent dans tes notes.', 'Chaque point est une note, une idée, une phrase ou un mot. Passe dessus, puis clique.'] }
+  else { $('titre').textContent = sel.n; par = (sel.t || 'Cette note relie les notes ci-dessous.').split(/\n\n/); const dite = passage >= 0 && D[sel.n].s[passage]; if (dite && !par[0].startsWith(dite)) par.unshift(dite) }
+  par.forEach((t, i) => { const p = document.createElement('p'); if (i) p.textContent = t; else { const s = document.createElement('span'); s.textContent = t; p.append(s) } dit.append(p) });
+  dit.append(...bas); const v = [...(sel.idee ? [] : sel.v)].filter(n => n !== RACINE).sort((a, b) => (N[b].g === sel.g) - (N[a].g === sel.g)); $('suite').replaceChildren(...(sel.n === RACINE && !centre ? [] : [bouton('Vue d’ensemble', () => choisir(N[RACINE]))]), ...v.map(n => bouton(n, () => choisir(N[n]))), ...(sel.idee ? sel.amies : [...(sel.vi || [])]).map(k => bouton(nomDe(k), () => choisir(N[k]), 'i'))); $('suite').scrollLeft = 0 }
+function choisir(n, i = -1, c = false) { sel = n; passage = i; centre = c; survol = null; if (theme && !visible(n.n)) poser(''); colorer(); viser(); lire() }
+function poser(g) { theme = g; for (const b of $('themes').children) b.setAttribute('aria-pressed', b.dataset.g === g) }
+for (const [g, t] of [['', 'Tout'], ...Object.entries(DATA.groupes).filter(([g]) => g !== '00').sort()]) { const b = bouton(t, () => { poser(g); sel = N[RACINE]; centre = false; colorer(); viser(); lire() }); b.dataset.g = g; $('themes').append(b) } poser('');
+$('stat').textContent = `${noms.length} notes, ${IDEES.length} idées, ${(I.length - noms.length - IDEES.length).toLocaleString('fr-FR')} phrases et mots. Mis à jour le ${DATA.maj}.`;
+const horloge = () => { const d = new Date(); $('heure').textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); const j = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); $('date').textContent = j[0].toUpperCase() + j.slice(1) }; horloge(); setInterval(horloge, 5000);
+function liste(ouvrir) { const p = $('liste'); p.hidden = !ouvrir; if (!ouvrir) { $('bliste').focus(); return } p.textContent = ''; const t = document.createElement('div'); t.className = 'tete'; t.append('Toutes les notes', bouton('Fermer', () => liste(false))); p.append(t);
+  for (const [g, titre] of Object.entries(DATA.groupes).sort()) { const ns = noms.filter(n => N[n].g === g && (!mot || trouve(N[n]))); if (!ns.length) continue; const h = document.createElement('h2'); h.textContent = titre; p.append(h);
+    for (const n of ns) { const b = bouton('', () => { liste(false); choisir(N[n]) }, 'n'), a = document.createElement('b'), s = document.createElement('span'); a.textContent = n; s.textContent = N[n].t; b.append(a, s); p.append(b) } } const ids = IDEES.map(k => N[k]).filter(o => !mot || o.nom.toLowerCase().includes(mot)); if (ids.length) { const h = document.createElement('h2'); h.textContent = 'Idées qui reviennent'; p.append(h); for (const o of ids) { const b = bouton('', () => { liste(false); choisir(o) }, 'n'), a = document.createElement('b'), s = document.createElement('span'); a.textContent = o.nom; s.textContent = o.ns.length + ' notes'; b.append(a, s); p.append(b) } } t.querySelector('button').focus() }
+$('bliste').onclick = () => { styles(false); liste($('liste').hidden) };
+$('q').oninput = e => { mot = e.target.value.toLowerCase().trim(); if (!mot) return; const r = noms.map(k => N[k]).filter(trouve), n = r.find(o => o.n.toLowerCase().startsWith(mot)) || IDEES.map(k => N[k]).find(o => o.nom.toLowerCase().startsWith(mot)) || r.find(o => o.n.toLowerCase().includes(mot)) || r[0]; if (n) choisir(n); else { $('titre').textContent = 'Aucune note ne contient ce mot.'; $('dit').textContent = ''; $('suite').textContent = '' } };
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('styles').hidden) styles(false); else if (!$('liste').hidden) liste(false); else { $('q').value = mot = ''; poser(''); choisir(N[RACINE]) } } });
+
+function garder() { try { localStorage.setItem('cerveau-roblox-style', JSON.stringify({ f: Object.keys(FORMES).find(k => FORMES[k] === F), c: Object.keys(COULEURS).find(k => COULEURS[k] === P) })) } catch {} marquer() }
+function marquer() { for (const [id, T, a] of [['formes', FORMES, F], ['couleurs', COULEURS, P]]) for (const b of $(id).children) b.setAttribute('aria-pressed', T[b.dataset.k] === a) }
+for (const k in FORMES) { const b = bouton(FORMES[k].nom, () => { if (F === FORMES[k]) return; F = FORMES[k]; touche = false; but.ry = cam.ry = F.ry; but.rx = F.rx; construire(); taille(); if (gl) { cam.d = maison * 1.4; charger() } garder() }); b.dataset.k = k; $('formes').append(b) }
+for (const k in COULEURS) { const c = COULEURS[k], b = bouton('', () => { P = c; if (gl) { habiller(); colorer() } garder() }), i = document.createElement('i'), s = c.t ? Object.values(c.t).slice(0, 5) : [c.trait, c.or]; i.style.background = `linear-gradient(90deg,${s.map((v, n) => `rgb(${v}) ${n * 100 / s.length}% ${(n + 1) * 100 / s.length}%`)})`; b.append(i, c.nom); b.dataset.k = k; $('couleurs').append(b) }
+marquer(); const styles = o => { $('styles').hidden = !o; $('bstyle').setAttribute('aria-expanded', o) }; $('bstyle').onclick = () => styles($('styles').hidden);
+
+/* ---------- Souris et doigts ---------- */
+const doigts = new Map(); let bouge = 0, ecart = 0;
+// le point le plus proche de la souris, parmi TOUS les points. Une note ou une idée passe avant un grain, l'avant passe avant l'arrière.
+function viseur(mx, my, r) { let best = 1e9, no = -1, p = null; const [fx, fy, fz] = forme, A = M, hw = W / 2, hh = H / 2, ok = {};
+  for (let i = 0, j = 0; i < QUI.length; i++, j += 3) { const a = POS[j] * fx, b = POS[j + 1] * fy, c = POS[j + 2] * fz, w = A[3] * a + A[7] * b + A[11] * c + A[15]; if (w < .05) continue; const dx = hw + (A[0] * a + A[4] * b + A[8] * c + A[12]) / w * hw - mx; if (dx > 40 || dx < -40) continue; const dy = hh - (A[1] * a + A[5] * b + A[9] * c + A[13]) / w * hh - my, d = Math.hypot(dx, dy), k = I[QUI[i]].k, gros = k === 'coeur' ? 26 : k === 'note' || k === 'idee' ? r + 6 : r; if (d > gros) continue;
+    const sc = d - (gros > r ? 9 : 0) + (w / cam.d - 1) * 14; if (sc >= best) continue; const n = PTS[i][4]; if (!(ok[n] ??= visible(n) || dore(n))) continue; best = sc; no = i; p = PTS[i][0] }
+  let v = no < 0 ? null : { it: I[QUI[no]], no: QUI[no], p }; if (!v || (v.it.k !== 'note' && v.it.k !== 'idee' && v.it.k !== 'coeur')) for (const [q, a, b] of mobiles) { const s = ecran(q), d = Math.hypot(s[0] - mx, s[1] - my) - 3; if (s[2] > .05 && d < Math.min(6, best)) { best = d; v = { it: { k: 'lien', n: b }, no: -1, p: q, a, b } } } return v }
+function ouvrir(v) { const it = v.it; if (it.k === 'coeur') choisir(N[RACINE], -1, true); else if (it.k === 'lien') choisir(N[sel.n === v.b && v.a !== RACINE ? v.a : v.b]); else if (it.k === 'mot' && N['#' + it.w]) choisir(N['#' + it.w]); else choisir(N[it.n], it.i ?? -1) }
+C.onpointerdown = e => { C.setPointerCapture(e.pointerId); doigts.set(e.pointerId, [e.clientX, e.clientY]); if (doigts.size === 1) bouge = 0; ecart = 0 };
+C.onpointermove = e => { const a = doigts.get(e.pointerId); if (e.pointerType === 'mouse') { souris = [e.clientX, e.clientY]; souris.neuf = 1 } if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; bouge += Math.abs(dx) + Math.abs(dy); doigts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (doigts.size > 1) { const [p, q] = [...doigts.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (ecart) zoomer(ecart / d); ecart = d } else if (bouge > 5) { touche = true; but.ry -= dx * .005; but.rx = Math.max(-1.3, Math.min(1.3, but.rx + dy * .004)) } };
+C.onpointerup = C.onpointercancel = e => { const seul = doigts.size === 1; doigts.delete(e.pointerId); ecart = 0; if (seul && bouge < 6 && e.type === 'pointerup') { const v = viseur(e.clientX, e.clientY, e.pointerType === 'mouse' ? 12 : 24); if (v) ouvrir(v); else if (sel.n !== RACINE || centre) choisir(N[RACINE]) } };
+C.onpointerleave = () => { survol = souris = null };
+const zoomer = f => { but.d = Math.max(maison * .1, Math.min(maison * 1.6, but.d * f)) };
+C.addEventListener('wheel', e => { e.preventDefault(); zoomer(e.deltaY < 0 ? .88 : 1.14) }, { passive: false });
+
+taille(); lire(); addEventListener('resize', taille);
+if (gl) { preparer(); cam.d = calme ? maison : maison * 1.5; C.addEventListener('webglcontextlost', e => e.preventDefault()); C.addEventListener('webglcontextrestored', preparer); requestAnimationFrame(image) }
+else { $('titre').textContent = 'La carte 3D ne marche pas sur cet appareil. Voici la liste des notes.'; $('dit').textContent = ''; liste(true) }
+}
+</script></body></html>

@@ -1,0 +1,2 @@
+.theme-dark{--background-primary:#04070d;--background-secondary:#070b13;--graph-line:#2b5f8a;--graph-node:#bfe3ff;--graph-node-focused:#ff9d2e;--graph-text:#d8ecff;--interactive-accent:#ff9d2e}
+.workspace-leaf-content[data-type="graph"] .view-content{background:radial-gradient(ellipse at center,#0d1a2e 0%,#04070d 70%)}
